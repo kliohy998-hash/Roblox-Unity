@@ -38,6 +38,12 @@ public class RobloxianController : MonoBehaviour
 
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
+        // CubeVerse touch fallback (A32): only when keyboard axes are idle.
+        if (Mathf.Abs(horizontal) < 0.01f && Mathf.Abs(vertical) < 0.01f)
+        {
+            horizontal = CubeVerseTouchControls.TouchAxis.x;
+            vertical = CubeVerseTouchControls.TouchAxis.y;
+        }
         Vector3 direction = new Vector3(horizontal, 0f, vertical).normalized;
 
         if (direction.magnitude >= 0.1f)
@@ -56,7 +62,8 @@ public class RobloxianController : MonoBehaviour
             isMoving = false;
         }
 
-        if (Input.GetButtonDown("Jump") && isGrounded)
+        // CubeVerse: touch jump button held = jump (re-jumps on landing), WASD/Space unchanged.
+        if ((Input.GetButtonDown("Jump") || CubeVerseTouchControls.JumpHeld) && isGrounded)
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             //velocity.y = Mathf.Sqrt(jumpHeight * -2f * Time.deltaTime);
